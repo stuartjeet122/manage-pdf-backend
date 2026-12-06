@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: stirling-pdf-backend:latest
+    container_name: stirling-pdf-backend
+    ports:
+      - "8080:8080"
+    environment:
+      DISABLE_ADDITIONAL_FEATURES: "true"
+      DOCKER_ENABLE_SECURITY: "false"
+      PUID: 1000
+      PGID: 1000
+      UMASK: "022"
+    volumes:
+      - stirling-config:/configs
+      - stirling-logs:/logs
+      - stirling-custom:/customFiles
+      - stirling-pipeline:/pipeline
+      - stirling-storage:/storage
+    restart: unless-stopped
+
+volumes:
+  stirling-config:
+  stirling-logs:
+  stirling-custom:
+  stirling-pipeline:
+  stirling-storage:
