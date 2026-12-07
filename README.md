@@ -12,11 +12,7 @@ running with existing settings that previously enabled login.
 
 ## Docker
 
-Create the shared network once on the Docker host:
-
-```sh
-sudo docker network inspect manage-pdf-internal >/dev/null 2>&1 || sudo docker network create --driver bridge manage-pdf-internal
-```
+This stack and the frontend stack declare the shared `manage-pdf-internal` network identically, so they can be deployed in any order. Keep the network definition identical in both Compose files.
 
 ```sh
 docker compose up -d --build

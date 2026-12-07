@@ -25,8 +25,9 @@ services:
 
 networks:
   pdf-internal:
+    # Must match the frontend stack's definition exactly, or Compose recreates the shared network.
     name: manage-pdf-internal
-    external: true
+    driver: bridge
 
 volumes:
   stirling-config:
