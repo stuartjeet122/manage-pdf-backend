@@ -10,6 +10,7 @@ services:
     environment:
       DISABLE_ADDITIONAL_FEATURES: "true"
       DOCKER_ENABLE_SECURITY: "false"
+      SECURITY_ENABLELOGIN: "false"
       PUID: 1000
       PGID: 1000
       UMASK: "022"

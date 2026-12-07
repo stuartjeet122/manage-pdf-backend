@@ -61,7 +61,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // Start clean so a pooled thread can't inherit a prior request's key label. This filter
         // runs before UserAuthenticationFilter, so in JWT mode it owns the API-key label lifecycle.
         MDC.remove(ApiKeyAuthenticationService.AUDIT_LABEL_MDC_KEY);
-        if (!jwtService.isJwtEnabled()) {
+        if (!securityProperties.isEnableLogin() || !jwtService.isJwtEnabled()) {
             filterChain.doFilter(request, response);
             return;
         }

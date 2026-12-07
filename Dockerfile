@@ -107,6 +107,7 @@ RUN echo "${VERSION_TAG:-dev}" > /etc/stirling_version
 
 # Environment variables
 ENV VERSION_TAG=$VERSION_TAG \
+    SECURITY_ENABLELOGIN=false \
     FORMDETECTION_PREINSTALLEDMODELDIR="/opt/stirling/preinstalled-models" \
     ORT_DISABLE_TELEMETRY=1 \
     STIRLING_AOT_ENABLE="false" \

@@ -43,13 +43,15 @@ class JwtAuthenticationFilterUserLookupTest {
     @BeforeEach
     void setUp() {
         SecurityContextHolder.clearContext();
+        ApplicationProperties.Security security = new ApplicationProperties.Security();
+        security.setEnableLogin(true);
         filter =
                 new JwtAuthenticationFilter(
                         jwtService,
                         userService,
                         userDetailsService,
                         new JwtAuthenticationEntryPoint(),
-                        new ApplicationProperties.Security(),
+                        security,
                         apiKeyAuthenticationService);
         request = new MockHttpServletRequest("GET", "/api/v1/proprietary/ui-data/account");
         response = new MockHttpServletResponse();

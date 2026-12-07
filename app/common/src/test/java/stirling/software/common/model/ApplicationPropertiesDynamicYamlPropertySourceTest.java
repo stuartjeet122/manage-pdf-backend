@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 
 import stirling.software.common.configuration.InstallationPathConfig;
@@ -40,6 +42,28 @@ class ApplicationPropertiesDynamicYamlPropertySourceTest {
 
             assertEquals("My App", env.getProperty("ui.appName"));
             assertEquals("true", env.getProperty("system.enableAnalytics"));
+        }
+    }
+
+    @Test
+    void loginEnvironmentOverrideTakesPrecedenceOverSavedSettings() throws Exception {
+        Path tmp = Files.createTempFile("spdf-settings-", ".yml");
+        Files.writeString(tmp, "security:\n  enableLogin: true\n");
+        try (MockedStatic<InstallationPathConfig> mocked =
+                Mockito.mockStatic(InstallationPathConfig.class)) {
+            mocked.when(InstallationPathConfig::getSettingsPath).thenReturn(tmp.toString());
+            ConfigurableEnvironment env = new StandardEnvironment();
+            env.getPropertySources()
+                    .addFirst(
+                            new MapPropertySource(
+                                    "testEnv", Map.of("SECURITY_ENABLELOGIN", "false")));
+
+            new ApplicationProperties().dynamicYamlPropertySource(env);
+
+            assertEquals("false", env.getProperty("security.enableLogin"));
+            assertEquals("false", env.getProperty("security.enable-login"));
+        } finally {
+            Files.deleteIfExists(tmp);
         }
     }
 

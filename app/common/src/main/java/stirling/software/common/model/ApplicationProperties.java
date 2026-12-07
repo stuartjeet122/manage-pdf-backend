@@ -24,6 +24,7 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
+import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
@@ -111,6 +112,7 @@ public class ApplicationProperties {
     @Bean
     public PropertySource<?> dynamicYamlPropertySource(ConfigurableEnvironment environment)
             throws IOException {
+        String loginOverride = environment.getProperty("SECURITY_ENABLELOGIN");
         String configPath = InstallationPathConfig.getSettingsPath();
         log.debug("Attempting to load settings from: {}", configPath);
 
@@ -134,6 +136,16 @@ public class ApplicationProperties {
             environment.getPropertySources().addLast(propertySource);
         } else {
             environment.getPropertySources().addFirst(propertySource);
+            if (loginOverride != null) {
+                environment
+                        .getPropertySources()
+                        .addFirst(
+                                new MapPropertySource(
+                                        "loginEnvironmentOverride",
+                                        Map.of(
+                                                "security.enableLogin", loginOverride,
+                                                "security.enable-login", loginOverride)));
+            }
         }
 
         // Names only: values include secrets such as security.scimToken.
