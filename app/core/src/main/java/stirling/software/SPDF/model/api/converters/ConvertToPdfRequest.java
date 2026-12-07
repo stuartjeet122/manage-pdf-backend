@@ -7,9 +7,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import stirling.software.common.model.api.MultipleFileInput;
+
 @Data
 @EqualsAndHashCode
-public class ConvertToPdfRequest {
+public class ConvertToPdfRequest implements MultipleFileInput {
 
     @Schema(
             description = "The input images to be converted to a PDF file",

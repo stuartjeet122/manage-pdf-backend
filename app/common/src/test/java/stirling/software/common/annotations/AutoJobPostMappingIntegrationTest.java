@@ -30,12 +30,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.MDC;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import stirling.software.common.aop.AutoJobAspect;
+import stirling.software.common.model.api.MultipleFileInput;
 import stirling.software.common.model.api.PDFFile;
 import stirling.software.common.service.FileStorage;
 import stirling.software.common.service.JobExecutorService;
@@ -139,6 +141,61 @@ class AutoJobPostMappingIntegrationTest {
 
         assertSame(stored, pdfFile.getFileInput());
         verify(fileStorage, never()).storeFile(any(MultipartFile.class));
+    }
+
+    @Test
+    void asyncMultipleFilesAreCopiedBeforeRequestEnds() throws Throwable {
+        MultipartFile first = mock(MultipartFile.class);
+        MultipartFile second = mock(MultipartFile.class);
+        MultipartFile firstCopy = mock(MultipartFile.class);
+        MultipartFile secondCopy = mock(MultipartFile.class);
+        MultipleFileInput input = mock(MultipleFileInput.class);
+        MockHttpServletRequest asyncRequest = new MockHttpServletRequest();
+        asyncRequest.setParameter("async", "true");
+        when(input.getFileInput()).thenReturn(new MultipartFile[] {first, second});
+        when(joinPoint.getArgs()).thenReturn(new Object[] {input});
+        when(fileStorage.storeFile(first)).thenReturn("first");
+        when(fileStorage.storeFile(second)).thenReturn("second");
+        when(fileStorage.retrieveFile("first")).thenReturn(firstCopy);
+        when(fileStorage.retrieveFile("second")).thenReturn(secondCopy);
+        when(jobExecutorService.runJobGeneric(
+                        anyBoolean(), any(Supplier.class), anyLong(), anyBoolean(), anyInt()))
+                .thenReturn(ResponseEntity.ok("success"));
+
+        new AutoJobAspect(jobExecutorService, asyncRequest, fileStorage)
+                .wrapWithJobExecution(joinPoint, autoJobPostMapping);
+
+        ArgumentCaptor<MultipartFile[]> copies = ArgumentCaptor.forClass(MultipartFile[].class);
+        verify(input).setFileInput(copies.capture());
+        assertArrayEquals(new MultipartFile[] {firstCopy, secondCopy}, copies.getValue());
+        assertEquals(
+                List.of("first", "second"),
+                asyncRequest.getAttribute(JobExecutorService.PENDING_INPUT_FILE_IDS_ATTR));
+    }
+
+    @Test
+    void failedMultipleFileCopyDeletesEarlierCopies() throws Exception {
+        MultipartFile first = mock(MultipartFile.class);
+        MultipartFile second = mock(MultipartFile.class);
+        MultipleFileInput input = mock(MultipleFileInput.class);
+        MockHttpServletRequest asyncRequest = new MockHttpServletRequest();
+        asyncRequest.setParameter("async", "true");
+        when(input.getFileInput()).thenReturn(new MultipartFile[] {first, second});
+        when(joinPoint.getArgs()).thenReturn(new Object[] {input});
+        when(fileStorage.storeFile(first)).thenReturn("first");
+        when(fileStorage.retrieveFile("first")).thenReturn(mock(MultipartFile.class));
+        when(fileStorage.storeFile(second)).thenThrow(new IOException("copy failed"));
+        when(fileStorage.deleteFileAsSystem("first")).thenReturn(true);
+
+        assertThrows(
+                RuntimeException.class,
+                () ->
+                        new AutoJobAspect(jobExecutorService, asyncRequest, fileStorage)
+                                .wrapWithJobExecution(joinPoint, autoJobPostMapping));
+
+        verify(fileStorage).deleteFileAsSystem("first");
+        verify(input, never()).setFileInput(any());
+        verifyNoInteractions(jobExecutorService);
     }
 
     @Test

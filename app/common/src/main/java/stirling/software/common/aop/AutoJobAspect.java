@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import stirling.software.common.annotations.AutoJobPostMapping;
+import stirling.software.common.model.api.MultipleFileInput;
 import stirling.software.common.model.api.PDFFile;
 import stirling.software.common.service.FileStorage;
 import stirling.software.common.service.JobExecutorService;
@@ -269,7 +270,25 @@ public class AutoJobAspect {
         for (int i = 0; i < originalArgs.length; i++) {
             Object arg = originalArgs[i];
 
-            if (arg instanceof PDFFile pdfFile) {
+            if (async
+                    && arg instanceof MultipleFileInput multiFile
+                    && multiFile.getFileInput() != null) {
+                MultipartFile[] originalFiles = multiFile.getFileInput();
+                MultipartFile[] copies = originalFiles.clone();
+                for (int fileIndex = 0; fileIndex < originalFiles.length; fileIndex++) {
+                    if (originalFiles[fileIndex] == null) continue;
+                    try {
+                        String fileId = fileStorage.storeFile(originalFiles[fileIndex]);
+                        inputCopies.add(fileId);
+                        recordPendingInputFile(fileId);
+                        copies[fileIndex] = fileStorage.retrieveFile(fileId);
+                    } catch (IOException e) {
+                        throw new RuntimeException(
+                                "Failed to create persistent copy of uploaded file", e);
+                    }
+                }
+                multiFile.setFileInput(copies);
+            } else if (arg instanceof PDFFile pdfFile) {
                 // Case 1: fileId is provided but no fileInput
                 if (pdfFile.getFileInput() == null && pdfFile.getFileId() != null) {
                     try {
