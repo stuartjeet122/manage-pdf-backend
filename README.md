@@ -12,19 +12,16 @@ running with existing settings that previously enabled login.
 
 ## Docker
 
+Create the shared network once on the Docker host:
+
+```sh
+sudo docker network inspect manage-pdf-internal >/dev/null 2>&1 || sudo docker network create --driver bridge manage-pdf-internal
+```
+
 ```sh
 docker compose up -d --build
 ```
 
-The API is published on port `8001`.
-Login is disabled by the Compose configuration and Docker image. Anyone who can reach the API can
-use it, so restrict network access if the service should not be public.
-Redeploy the backend stack after updating the image or environment.
+The API listens on port `8001` inside the container but is not published on the host. Deploy the frontend on the same host and shared network, and disable the old public backend proxy host. Only attach trusted frontend and backend containers to this network.
 
-## Configuration
-
-The frontend connects to this service by container DNS name or public URL. For an external frontend, set it to:
-
-```text
-BACKEND_URL=http://your-backend-host:8001
-```
+Login remains disabled. Docker administrators and anyone with host/network access can reach the backend, and anyone who can reach the frontend can use its proxy. Restrict frontend access separately if needed. After redeployment, verify the old public API URL is inaccessible and a frontend operation succeeds.

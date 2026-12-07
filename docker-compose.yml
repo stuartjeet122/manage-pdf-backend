@@ -5,8 +5,6 @@ services:
       dockerfile: Dockerfile
     image: stirling-pdf-backend:latest
     container_name: stirling-pdf-backend
-    ports:
-      - "8001:8001"
     environment:
       DISABLE_ADDITIONAL_FEATURES: "true"
       DOCKER_ENABLE_SECURITY: "false"
@@ -20,7 +18,14 @@ services:
       - stirling-custom:/customFiles
       - stirling-pipeline:/pipeline
       - stirling-storage:/storage
+    networks:
+      - pdf-internal
     restart: unless-stopped
+
+networks:
+  pdf-internal:
+    name: manage-pdf-internal
+    external: true
 
 volumes:
   stirling-config:
