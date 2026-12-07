@@ -22,6 +22,8 @@ sudo docker network inspect manage-pdf-internal >/dev/null 2>&1 || sudo docker n
 docker compose up -d --build
 ```
 
+The image is built from this repository rather than pulled from Docker Hub. For a Portainer Git stack, use a standalone Docker environment that supports Git builds and redeploy the latest commit without forcing an image pull. If Portainer cannot access the build context, build and deploy with Docker Compose on the Docker host instead, or publish a prebuilt image to a registry.
+
 The API listens on port `8001` inside the container but is not published on the host. Deploy the frontend on the same host and shared network, and disable the old public backend proxy host. Only attach trusted frontend and backend containers to this network.
 
 Login remains disabled. Docker administrators and anyone with host/network access can reach the backend, and anyone who can reach the frontend can use its proxy. Restrict frontend access separately if needed. After redeployment, verify the old public API URL is inaccessible and a frontend operation succeeds.

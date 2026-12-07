@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: stirling-pdf-backend:latest
+    pull_policy: build
     container_name: stirling-pdf-backend
     environment:
       DISABLE_ADDITIONAL_FEATURES: "true"
