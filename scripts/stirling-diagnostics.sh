@@ -205,7 +205,7 @@ if [ "$MODE" = "1" ]; then
   INCLUDE_SYSTEM=true
   INCLUDE_METRICS=true
   REDACT=false
-  BASE_URL="http://127.0.0.1:8080"
+  BASE_URL="http://127.0.0.1:8001"
   INCLUDE_UI_DATA=false
 else
   OUTPUT_DIR="$(prompt_value "Output directory" "$DEFAULT_OUTPUT_DIR")"
@@ -336,7 +336,7 @@ if [ "$INCLUDE_METRICS" = true ] && [ -z "$BASE_URL" ]; then
   log "Auto-detecting metrics endpoint..."
   MET_DIR="${DATA_DIR}/metrics"
   mkdir -p "$MET_DIR"
-  for port in ${SERVER_PORT:-} ${PORT:-} 8080 80 8081 8082 8888 5000; do
+  for port in ${SERVER_PORT:-} ${PORT:-} 8001 8080 80 8081 8082 8888 5000; do
     [ -n "$port" ] || continue
     BASE_URL="http://127.0.0.1:${port}"
     if fetch_url "${BASE_URL}/api/v1/info/status" "${MET_DIR}/api/v1/info/status.json"; then

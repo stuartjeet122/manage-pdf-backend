@@ -41,7 +41,7 @@ public class AppConfig {
     private String contextPath;
 
     @Getter
-    @Value("${server.port:8080}")
+    @Value("${server.port:8001}")
     private String serverPort;
 
     /**

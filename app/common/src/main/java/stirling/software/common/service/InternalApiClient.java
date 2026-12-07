@@ -242,7 +242,7 @@ public class InternalApiClient {
         // back to the configured server.port for early calls (tests, non-web contexts).
         String port = environment.getProperty("local.server.port");
         if (port == null) {
-            port = environment.getProperty("server.port", "8080");
+            port = environment.getProperty("server.port", "8001");
         }
         return "http://localhost:" + port + servletContext.getContextPath();
     }

@@ -123,13 +123,13 @@ public class ProprietaryUIDataController {
 
     /**
      * Base URL for the SAML login link: security.saml2.redirectBaseUrl, then system.backendUrl,
-     * then http://localhost:8080 for development.
+     * then http://localhost:8001 for development.
      */
     private String getBackendBaseUrl() {
         return RedirectBaseUrl.overrideOr(
                         applicationProperties.getSecurity().getSaml2().getRedirectBaseUrl(),
                         applicationProperties.getSystem().getBackendUrl())
-                .orElse("http://localhost:8080");
+                .orElse("http://localhost:8001");
     }
 
     @GetMapping("/audit-dashboard")

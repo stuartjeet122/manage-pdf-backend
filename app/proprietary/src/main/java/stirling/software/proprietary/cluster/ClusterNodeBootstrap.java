@@ -39,7 +39,7 @@ public class ClusterNodeBootstrap implements SmartLifecycle {
     private final ApplicationProperties applicationProperties;
     private final InstanceRegistry instanceRegistry;
 
-    @Value("${server.port:8080}")
+    @Value("${server.port:8001}")
     private int serverPort;
 
     private volatile String nodeId;

@@ -10,7 +10,7 @@ public class UrlUtils {
     public static String getOrigin(HttpServletRequest request) {
         String scheme = request.getScheme(); // http or https
         String serverName = request.getServerName(); // localhost
-        int serverPort = request.getServerPort(); // 8080
+        int serverPort = request.getServerPort(); // 8001
         String contextPath = request.getContextPath(); // /myapp
 
         return scheme + "://" + serverName + ":" + serverPort + contextPath;

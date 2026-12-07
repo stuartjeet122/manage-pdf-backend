@@ -374,7 +374,7 @@ public class SupabaseSecurityConfig {
                         : List.of(
                                 "http://localhost:3000",
                                 "http://localhost:5173",
-                                "http://localhost:8080",
+                                "http://localhost:8001",
                                 "https://stirling.com",
                                 "https://app.stirling.com",
                                 "https://api.stirling.com");

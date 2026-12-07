@@ -634,7 +634,7 @@ public class ApplicationProperties {
 
             /**
              * RFC 8707 resource identifier of THIS MCP server, e.g. {@code
-             * http://localhost:8080/mcp}. Tokens that do not list this id in their {@code aud}
+             * http://localhost:8001/mcp}. Tokens that do not list this id in their {@code aud}
              * claim are rejected with HTTP 401.
              */
             private String resourceId = "";
@@ -1465,7 +1465,7 @@ public class ApplicationProperties {
         private DatabaseBackup databaseBackup = new DatabaseBackup();
         private List<String> corsAllowedOrigins = new ArrayList<>();
         private String backendUrl; // Backend base URL for SAML/OAuth/API callbacks (e.g.
-        // 'http://localhost:8080', 'https://api.example.com'). Required for
+        // 'http://localhost:8001', 'https://api.example.com'). Required for
         // SSO.
         private String frontendUrl; // Frontend URL for invite email links (e.g.
 

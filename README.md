@@ -14,12 +14,12 @@ This directory is an independent Spring Boot backend workspace.
 docker compose up -d --build
 ```
 
-The API is published on port `8080`.
+The API is published on port `8001`.
 
 ## Configuration
 
 The frontend connects to this service by container DNS name or public URL. For an external frontend, set it to:
 
 ```text
-BACKEND_URL=http://your-backend-host:8080
+BACKEND_URL=http://your-backend-host:8001
 ```
