@@ -14,7 +14,7 @@ services:
       PGID: 1000
       UMASK: "022"
     ports:
-      - "8002:8001"
+      - "8001"
     volumes:
       - stirling-config:/configs
       - stirling-logs:/logs
